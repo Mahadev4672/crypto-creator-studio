@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crypto Talking-Head Content Creator App</title>
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --bg-secondary: #111827;
+      --fg: #f1f5f9;
+      --muted: #64748b;
+      --accent: #00d4aa;
+      --accent-secondary: #00b8d4;
+      --card: #1a2235;
+      --border: #2a3a52;
+      --success: #38bdf8;
+      --warning: #f6ad55;
+      --error: #ff4757;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .bg-pattern {
+      background:
+        radial-gradient(ellipse 100% 60% at 50% -10%, rgba(0, 212, 170, 0.18), transparent),
+        radial-gradient(ellipse 80% 50% at 100% 100%, rgba(0, 184, 212, 0.12), transparent),
+        linear-gradient(180deg, #0f0f23, #1a1a3a);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 212, 170, 0.15);
+      border-radius: 12px;
+    }
+
+    .progress-track {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+
+    .stagger-in {
+      animation: fadeSlideIn 0.5s ease-out forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(20px); }
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      color: var(--bg);
+      font-weight: 600;
+      padding: 14px 28px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      font-size: 15px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(0, 212, 170, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--fg);
+      font-weight: 500;
+      padding: 14px 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      font-size: 15px;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: rgba(0, 212, 170, 0.1);
+    }
+
+    .lesson-card {
+      transition: all 0.2s ease;
+      animation: cardIn 0.4s ease-out forwards;
+      opacity: 0;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(30px); }
+    }
+
+    .lesson-card:hover {
+      background: rgba(0, 212, 170, 0.08);
+      border-color: rgba(0, 212, 170, 0.25);
+      transform: translateY(-4px);
+    }
+
+    .check-icon {
+      width: 24px;
+      height: 24px;
+      stroke: var(--accent);
+      stroke-width: 3;
+      fill: none;
+      stroke-linecap: round;
+    }
+
+    .ratio-16-9 {
+      aspect-ratio: 16/9;
+      object-fit: cover;
+    }
+
+    .text-accent {
+      color: var(--accent);
+    }
+
+    .bg-accent {
+      background: linear-gradient(135deg, rgba(0, 212, 170, 0.15), transparent);
+    }
+
+    .slide-in {
+      animation: slideIn 0.4s ease-out forwards;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-30px); }
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      background: rgba(0, 212, 170, 0.18);
+      color: var(--accent);
+      border-radius: 22px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .day-badge {
+      width: 44px;
+      height: 44px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--fg);
+      font-size: 18px;
+      min-width: 44px;
+      transition: all 0.2s ease;
+    }
+
+    .day-badge:hover {
+      border-color: var(--accent);
+      transform: scale(1.05);
+    }
+
+    .completed .day-badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      color: var(--bg);
+      border-color: var(--accent);
+      box-shadow: 0 0 20px rgba(0, 212, 170, 0.4);
+    }
+
+    .stat-number {
+      font-size: 3.5rem;
+      font-weight: 800;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--fg), var(--muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -1px;
+    }
+
+    .input-field {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--fg);
+      font-size: 14px;
+      width: 100%;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 212, 170, 0.15);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.5s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+    }
+
+    .grid-cols-mobile { grid-template-columns: 1fr; }
+    @media (min-width: 640px) { .grid-cols-mobile { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 1024px) { .grid-cols-mobile { grid-template-columns: 1fr 1fr 1fr 1fr; } }
+
+    .shadow-glow {
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .border-glow {
+      border-color: var(--accent);
+      box-shadow: 0 0 30px rgba(0, 212, 170, 0.15);
+    }
+
+    /* Guide images grid */
+    .guide-image {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .guide-image:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+    }
+
+    .guide-image img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+
+    .guide-topic {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .guide-topic h3 {
+      color: var(--accent);
+      margin-top: 0;
+    }
+  </style>
+</head>
+<body class="bg-pattern min-h-screen">
+  <div class="relative min-h-screen">
+    <!-- Header -->
+    <header class="border-b border-[var(--border)] bg-[var(--bg-secondary)]/95 backdrop-blur-lg sticky top-0 z-50">
+      <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[var(--accent)] to-[var(--accent-secondary)] flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6 text-[var(--bg)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2m0 0v6l-4 2m0 0l-4-2m4 2V4l4-2m0 0V12l4 2m0 0l-4 2m-4-2v6l4-2m0 0v-6l4-2"/>
+            </svg>
+          </div>
+          <h1 class="text-xl font-extrabold tracking-tighter">Crypto Creator Studio</h1>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-sm font-medium text-[var(--muted)]" id="currentDay">1</span>
+          <span class="text-sm text-[var(--muted)]">/ 15</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-6 pb-12">
+      <!-- Overview Stats -->
+      <section class="grid grid-cols-mobile gap-4 mb-8 md:mb-12">
+        <div class="glass-card p-5 rounded-xl flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-[var(--bg)] flex items-center justify-center flex-shrink-0">
+            <svg class="w-5 h-5 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2m-4 4v8h4"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-[var(--muted)] text-xs uppercase tracking-wider mb-1">Days Completed</p>
+            <p class="stat-number" id="daysCompleted">0</p>
+          </div>
+        </div>
+        <div class="glass-card p-5 rounded-xl flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-[var(--bg)] flex items-center justify-center flex-shrink-0">
+            <svg class="w-5 h-5 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19v-6a2 2 0 00-2-2H4a2 2 0 00-2 2v6a2 2 0 002 2h2m2-4h10a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v4m2-4h10a2 2 0 002-2V11a2 2 0 00-2-2H5a2 2 0 00-2 2v2m0 8l-5-5m5 5H3"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-[var(--muted)] text-xs uppercase tracking-wider mb-1">Current Streak</p>
+            <p class="stat-number" id="currentStreak">0</p>
+          </div>
+        </div>
+        <div class="glass-card p-5 rounded-xl flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-[var(--bg)] flex items-center justify-center flex-shrink-0">
+            <svg class="w-5 h-5 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2m0 0v6l-4 2m0 0l-4-2m4 2V4l4-2m0 0V12l4 2m0 0l-4 2m-4-2v6l4-2m0 0v-6l4-2"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-[var(--muted)] text-xs uppercase tracking-wider mb-1">Success Rate</p>
+            <p class="stat-number" id="successRate">0%</p>
+          </div>
+        </div>
+        <div class="glass-card p-5 rounded-xl flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-[var(--bg)] flex items-center justify-center flex-shrink-0">
+            <svg class="w-5 h-5 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19v-6a2 2 0 00-2-2H4a2 2 0 00-2 2v6a2 2 0 002 2h2m2-4h10a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v4m2-4h10a2 2 0 002-2V11a2 2 0 00-2-2H5a2 2 0 00-2 2v2m0 8l-5-5m5 5H3"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-[var(--muted)] text-xs uppercase tracking-wider mb-1">Next Up</p>
+            <p class="stat-number" id="nextDay">Day 2</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Day Navigation -->
+      <section class="mb-8 rounded-xl overflow-hidden fade-in">
+        <div class="px-6 py-4 bg-[var(--bg-secondary)] border-b border-[var(--border)]">
+          <h2 class="text-lg font-semibold flex items-center gap-2">
+            <span class="text-[var(--accent)]">Day {{currentDay}} of 15</span>
+          </h2>
+        </div>
+        <div class="p-6" id="dayContent">
+          <!-- Day content loaded here -->
+        </div>
+      </section>
+
+      <!-- Progress Timeline -->
+      <section class="mt-8 rounded-xl overflow-hidden fade-in">
+        <div class="px-6 py-4 bg-[var(--bg-secondary)] border-b border-[var(--border)]">
+          <h2 class="text-lg font-semibold flex items-center gap-2">
+            <svg class="w-5 h-5 text-[var(--muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19v-6a2 2 0 00-2-2H4a2 2 0 00-2 2v6a2 2 0 002 2h2m2-4h10a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v4m2-4h10a2 2 0 002-2V11a2 2 0 00-2-2H5a2 2 0 00-2 2v2m0 8l-5-5m5 5H3"/>
+            </svg>
+            Progress Timeline
+          </h2>
+        </div>
+        <div class="p-6 h-80 overflow-y-auto" id="timelineContent">
+          <!-- Timeline loaded here -->
+        </div>
+      </section>
+
+      <!-- Guide Images & Topics Section -->
+      <section class="mt-8 rounded-xl overflow-hidden fade-in">
+        <div class="px-6 py-4 bg-[var(--bg-secondary)] border-b border-[var(--border)]">
+          <h2 class="text-lg font-semibold flex items-center gap-2">
+            <svg class="w-5 h-5 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2m-4 4v8h4"/>
+            </svg>
+            Guide Images & Topics
+          </h2>
+        </div>
+        <div class="p-6">
+          <div class="grid grid-cols-mobile gap-4 mb-6">
+            <!-- Camera Setup Guide -->
+            <div class="guide-image">
+              <h3 class="text-sm font-medium text-[var(--muted)] uppercase tracking-wider mb-2">Camera Angles</h3>
+              <img src="data:image/svg+xml,%3Csvg width='400' height='280' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 280'%3E%3Crect width='400' height='280' fill='%231a2235'/%%3E%3Ccircle cx='200' cy='150' r='80' fill='%2300d4aa'/%%3E%3Cpath d='M160 230 L240 230 L240 250 L160 250 Z' fill='%231a2235'/%3E%3Cpath d='M200 190 L200 230' stroke='%23000' stroke-width='2' fill='none'/%3E%3C/svg%3E" alt="Camera angles guide">
+              <p class="text-xs text-[var(--muted)] mt-2">Eye level, slight above, avoid below</p>
+            </div>
+
+            <!-- Lighting Guide -->
+            <div class="guide-image">
+              <h3 class="text-sm font-medium text-[var(--muted)] uppercase tracking-wider mb-2">DIY Lighting</h3>
+              <img src="data:image/svg+xml,%3Csvg width='400' height='280' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 280'%3E%3Crect width='400' height='280' fill='%231a2235'/%%3E%3Ccircle cx='100' cy='140' r='60' fill='%2338bdf8'/%3E%3Ccircle cx='300' cy='140' r='60' fill='%2338bdf8'/%3E%3Cpath d='M0 260 L400 260' stroke='%2364748b' stroke-width='1' fill='none'/%3E%3Ctext x='200' y='270' text-anchor='middle' font-size='12' fill='%2364748b'>Window light: face window, never behind</text%3E%3C/svg%3E" alt="Lighting guide">
+              <p class="text-xs text-[var(--muted)] mt-2">Window face, 45° angle, diffusion</p>
+            </div>
+
+            <!-- Audio Guide -->
+            <div class="guide-image">
+              <h3 class="text-sm font-medium text-[var(--muted)] uppercase tracking-wider mb-2">Sound Quality</h3>
+              <img src="data:image/svg+xml,%3Csvg width='400' height='280' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 280'%3E%3Crect width='400' height='280' fill='%231a2235'/%%3E%3Ccircle cx='200' cy='150' r='80' fill='%23f6ad55'/%3E%3Cpath d='M80 200 L160 200 L160 220 L80 220 Z' fill='%231a2235'/%3E%3Cpath d='M240 200 L320 200 L320 220 L240 220 Z' fill='%231a2235'/%3E%3Ccircle cx='200' cy='180' r='40' fill='%23f6ad55'/%3E%3Ccircle cx='200' cy='220' r='40' fill='%23f6ad55'/%3E%3Ctext x='200' y='235' text-anchor='middle' font-size='11' fill='%2364748b'>Close = clear</text%3E%3C/svg%3E" alt="Audio guide">
+              <p class="text-xs text-[var(--muted)] mt-2">6-12 inches, pop filter, closet trick</p>
+            </div>
+
+            <!-- Background Guide -->
+            <div class="guide-image">
+              <h3 class="text-sm font-medium text-[var(--muted)] uppercase tracking-wider mb-2">Set Design</h3>
+              <img src="data:image/svg+xml,%3Csvg width='400' height='280' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 280'%3E%3Crect width='400' height='280' fill='%231a2235'/%%3E%3Crect x='80' y='80' width='240' height='120' fill='%230f0f23'/%3E%3Ccircle cx='200' cy='200' r='80' fill='%2300d4aa'/%3E%3Ctext x='200' y='270' text-anchor='middle' font-size='12' fill='%23f6ad55'>Hardware wallet visible, no seed phrase</text%3E%3C/svg%3E" alt="Background guide">
+              <p class="text-xs text-[var(--muted)] mt-2">Bookshelf, hardware wallet, clean backdrop</p>
+            </div>
+          </div>
+
+          <!-- Guide Topics -->
+          <div class="space-y-4">
+            <div class="guide-topic">
+              <h3>🎯 Camera Topics</h3>
+              <ul class="list-disc pl-3 text-[var(--muted)] space-y-1 text-sm">
+                <li>Eye level flattering angle</li>
+                <li>Rule of thirds composition</li>
+                <li>Lead room in direction looking</li>
+                <li>Avoid camera below chin</li>
+                <li>Tripod stability for talking-head</li>
+              </ul>
+            </div>
+
+            <div class="guide-topic">
+              <h3>☀️ Lighting Topics</h3>
+              <ul class="list-disc pl-3 text-[var(--muted)] space-y-1 text-sm">
+                <li>Golden hour: morning/afternoon</li>
+                <li>North window: consistent all day</li>
+                <li>Diffusion: sheet, curtain, parchment</li>
+                <li>Three-point: key + fill + back</li>
+                <li>CRI 90+ for natural skin</li>
+              </ul>
+            </div>
+
+            <div class="guide-topic">
+              <h3>🎤 Audio Topics</h3>
+              <ul class="list-disc pl-3 text-[var(--muted)] space-y-1 text-sm">
+                <li>Lapel mic: 6-12 inches from mouth</li>
+                <li>Closet: best natural sound dampening</li>
+                <li>Bookcases: break up reflections</li>
+                <li>Avoid AC/fan noise in recording</li>
+                <li>Test before every session</li>
+              </ul>
+            </div>
+
+            <div class="guide-topic">
+              <h3>🏠 Background Topics</h3>
+              <ul class="list-disc pl-3 text-[var(--muted)] space-y-1 text-sm">
+                <li>Bookshelf: mix thick/thin volumes</li>
+                <li>Hardware wallet: visible but secure</li>
+                <li>No messy spaces on camera</li>
+                <li>Green screen: even lighting required</li>
+                <li>Avoid reflective surfaces</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Nav -->
+    <footer class="border-t border-[var(--border)] bg-[var(--bg-secondary)]/95 backdrop-blur-lg fixed bottom-0 left-0 right-0">
+      <div class="max-w-7xl mx-auto px-6 py-3 flex justify-between items-center">
+        <span class="text-xs text-[var(--muted)] uppercase tracking-wider">Day {{currentDay}} of 15</span>
+        <button class="btn-primary text-sm" onclick="AppState.resetProgress()">Reset Progress</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Tailwind CSS via CDN (development only) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    // ===== APP STATE =====
+    const AppState = {
+      currentDay: parseInt(localStorage.getItem('cryptoCreatorDay') || '1'),
+      daysCompleted: parseInt(localStorage.getItem('cryptoCreatorDaysCompleted') || '0'),
+      currentStreak: parseInt(localStorage.getItem('cryptoCreatorStreak') || '0'),
+      completedDays: new Set(localStorage.getItem('cryptoCreatorCompletedDays')
+        ? localStorage.getItem('cryptoCreatorCompletedDays').split(',').filter(Boolean)
+        : []),
+
+      init() {
+        this.currentDay = parseInt(localStorage.getItem('cryptoCreatorDay') || '1');
+        this.daysCompleted = parseInt(localStorage.getItem('cryptoCreatorDaysCompleted') || '0');
+        this.currentStreak = parseInt(localStorage.getItem('cryptoCreatorStreak') || '0');
+        this.completedDays = new Set(localStorage.getItem('cryptoCreatorCompletedDays')
+          ? localStorage.getItem('cryptoCreatorCompletedDays').split(',').filter(Boolean)
+          : []);
+      },
+
+      // Get current day
+      getCurrentDay() { return this.currentDay; },
+
+      // Complete current day
+      completeDay() {
+        this.completedDays.add(this.currentDay.toString());
+        this.daysCompleted++;
+        this.currentStreak++;
+        this.save();
+        this.updateTimeline();
+        this.loadDayContent(this.currentDay);
+      },
+
+      // Save progress to localStorage
+      save() {
+        localStorage.setItem('cryptoCreatorDay', this.currentDay);
+        localStorage.setItem('cryptoCreatorDaysCompleted', this.daysCompleted);
+        localStorage.setItem('cryptoCreatorStreak', this.currentStreak);
+        localStorage.setItem('cryptoCreatorCompletedDays', Array.from(this.completedDays).join(','));
+      },
+
+      // Navigate to next day
+      nextDay() {
+        if (this.currentDay < 15) {
+          this.completeDay();
+          this.currentDay++;
+          this.save();
+          this.updateStats();
+          this.renderTimeline();
+          this.loadDayContent(this.currentDay);
+        }
+      },
+
+      // Reset ALL progress
+      resetProgress() {
+        if (confirm('Reset all progress and start fresh?')) {
+          this.currentDay = 1;
+          this.daysCompleted = 0;
+          this.currentStreak = 0;
+          this.completedDays = new Set();
+          this.save();
+          this.updateStats();
+          this.renderTimeline();
+          this.loadDayContent(1);
+          alert('Progress reset. Starting from Day 1.');
+        }
+      },
+
+      // Render timeline badges
+      renderTimeline() {
+        const container = document.getElementById('timelineContent');
+        if (!container) return;
+        let html = '';
+        for (let i = 1; i <= 15; i++) {
+          const isCompleted = this.completedDays.has(i.toString());
+          const isCurrent = i === this.currentDay;
+          const dayClass = isCompleted ? 'completed' : '';
+          const dayIcon = isCompleted ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : '';
+
+          html += `
+            <div class="flex items-center gap-3 py-2 ${isCurrent ? 'font-bold text-[var(--accent)]' : ''}">
+              <div class="day-badge ${dayClass}" title="Day ${i}">${i}${dayIcon}</div>
+            </div>
+          `;
+        }
+        container.innerHTML = html;
+      },
+
+      // Update stats DOM elements
+      updateStats() {
+        const elCurrentDay = document.getElementById('currentDay');
+        const elDaysCompleted = document.getElementById('daysCompleted');
+        const elCurrentStreak = document.getElementById('currentStreak');
+        const elSuccessRate = document.getElementById('successRate');
+        const elNextDay = document.getElementById('nextDay');
+
+        if (elCurrentDay) elCurrentDay.textContent = this.currentDay;
+        if (elDaysCompleted) elDaysCompleted.textContent = this.daysCompleted;
+        if (elCurrentStreak) elCurrentStreak.textContent = this.currentStreak;
+        if (elSuccessRate) elSuccessRate.textContent = Math.round((this.daysCompleted / 15) * 100) + '%';
+        if (elNextDay) elNextDay.textContent = `Day ${this.currentDay + 1 <= 15 ? this.currentDay + 1 : 15}`;
+      },
+
+      // Load day content into DOM
+      loadDayContent(day) {
+        const data = dayContents[day];
+        const container = document.getElementById('dayContent');
+
+        if (!data) {
+          container.innerHTML = `<p class="text-[var(--muted)]">Day ${day} content not available</p>`;
+          return;
+        }
+
+        container.innerHTML = `
+          <div class="prose max-w-none text-[var(--fg)] leading-relaxed">
+            ${data.content}
+          </div>
+        `;
+      }
+    };
+
+    // ===== DAY CONTENTS (all 15 days) =====
+    const dayContents = {
+      1: {
+        title: "Day 1: Camera & Microphone Setup",
+        icon: '<svg class="w-5 h-5 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2m-4 4v8h4"/></svg>',
+        color: 'from-[var(--accent)] to-[var(--accent-secondary)]',
+        content: `
+          <h2 class="text-2xl font-bold text-[var(--accent)] mb-4">Day 1: Camera & Microphone Setup</h2>
+          <p class="text-[var(--muted)] mb-6">Welcome to Crypto Creator Studio! Today we're starting with the fundamentals: getting your camera and microphone setup right so your audience can focus on your message, not your production quality.</p>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">📷 Camera Setup</h3>
+          <ul class="list-disc pl-5 mb-4 text-[var(--muted)] space-y-1">
+            <li><strong>Camera choice:</strong> Smartphone (iPhone/Android) is perfectly fine for short-form content. Use the rear camera for better quality.</li>
+            <li><strong>Resolution:</strong> 1080p at 30fps is ideal for TikTok/Reels/Shorts.</li>
+            <li><strong>Stabilization:</strong> Use a tripod or stable surface. Avoid handheld shaky footage.</li>
+            <li><strong>Frame:</strong> Shoot at eye level or slightly above. This is the most flattering angle.</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">🎤 Microphone Setup</h3>
+          <ul class="list-disc pl-5 mb-4 text-[var(--muted)] space-y-1">
+            <li><strong>Built-in mic:</strong> Position yourself close (6-12 inches from mouth). Speak clearly.</li>
+            <li><strong>External mic:</strong> Even a $30 lapel mic dramatically improves audio quality.</li>
+            <li><strong>Room treatment:</strong> Record in a quiet space. Turn off AC/fans if possible. Use a closet or blanket fort to reduce echo.</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">📋 Today's Challenge</h3>
+          <p class="text-[var(--muted)] mb-4">Record a 30-second intro about yourself and why you're interested in crypto. Focus on good lighting and clear audio. Save this clip - we'll revisit it at the end of the program to see your progress!</p>
+          <button class="btn-primary mt-4 w-full" onclick="alert('Challenge: Record your 30-second crypto intro! Focus on lighting and audio quality. Save it to watch your progress at Day 15.');">Start Recording</button>
+        `
+      },
+
+      2: {
+        title: "Day 2: Talking-Head Angles & Shot Types",
+        icon: '<svg class="w-5 h-5 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2-4h10a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v4m2-4h10a2 2 0 002-2V11a2 2 0 00-2-2H5a2 2 0 00-2 2v2m0 8l-5-5m5 5H3"/></svg>',
+        color: 'from-[var(--accent)] to-[var(--accent-secondary)]',
+        content: `
+          <h2 class="text-2xl font-bold text-[var(--accent)] mb-4">Day 2: Talking-Head Angles & Shot Types</h2>
+          <p class="text-[var(--muted)] mb-6">Now that your gear is set up, let's master the art of framing. The right angle and shot type can make your crypto explanations more engaging and professional.</p>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">🎯 Core Shot Types</h3>
+          <div class="grid grid-cols-mobile gap-3 mb-6">
+            <div class="glass-card p-4 rounded-lg ratio-16-9 bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Extreme Wide</p><p class="text-[var(--fg)] font-medium">Full environment, context setting</p></div>
+            <div class="glass-card p-4 rounded-lg ratio-16-9 bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Wide</p><p class="text-[var(--fg)] font-medium">Establishing shot, room context</p></div>
+            <div class="glass-card p-4 rounded-lg ratio-16-9 bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Medium Wide</p><p class="text-[var(--fg)] font-medium">Showing some environment</p></div>
+          </div>
+          <div class="grid grid-cols-mobile gap-3 mb-6">
+            <div class="glass-card p-4 rounded-lg ratio-16-9 bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Medium</p><p class="text-[var(--fg)] font-medium">Standard talking-head (most common)</p></div>
+            <div class="glass-card p-4 rounded-lg ratio-16-9 bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Close-up</p><p class="text-[var(--fg)] font-medium">Emphasis on emotion/details</p></div>
+            <div class="glass-card p-4 rounded-lg ratio-16-9 bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Extreme Close</p><p class="text-[var(--fg)] font-medium">High impact, intimate moments</p></div>
+          </div>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">📐 Head Positioning Rules</h3>
+          <ul class="list-disc pl-5 mb-4 text-[var(--muted)] space-y-1">
+            <li><strong>Rule of thirds:</strong> Position eyes on the upper third line. Leave "look room" in the direction you're facing.</li>
+            <li><strong>Head room:</strong> Don't have too much space above the head. Just enough to not feel cramped.</li>
+            <li><strong>Lead room:</strong> If looking sideways, have space in front of the face, not off-screen.</li>
+            <li><strong>Camera height:</strong> Eye level or slightly above (never below - that's unflattering).</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">📋 Today's Challenge</h3>
+          <p class="text-[var(--muted)] mb-4">Record 3 short takes: a medium shot, a close-up, and a wide establishing shot. Practice the head positioning rules. Watch them back and note which feels most natural.</p>
+          <button class="btn-primary mt-4 w-full" onclick="alert('Challenge: Record 3 different shot types practicing head positioning. Watch which angle feels most comfortable and professional.');">Start Shooting</button>
+        `
+      },
+
+      3: {
+        title: "Day 3: DIY Lighting Hacks on a Budget",
+        icon: '<svg class="w-5 h-5 text-[var(--success)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2m-4 4v8h4"/></svg>',
+        color: 'from-[var(--success)] to-emerald-500',
+        content: `
+          <h2 class="text-2xl font-bold text-[var(--success)] mb-4">Day 3: DIY Lighting Hacks on a Budget</h2>
+          <p class="text-[var(--muted)] mb-6">Lighting is 80% of video quality. You don't need expensive equipment - creativity beats budget every time.</p>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">☀️ Natural Light Mastery</h3>
+          <ul class="list-disc pl-5 mb-4 text-[var(--muted)] space-y-1">
+            <li><strong>Window light:</strong> Face the window, never have the window behind you. This is the golden rule.</li>
+            <li><strong>Golden hour:</strong> Early morning or late afternoon light is soft and flattering.</li>
+            <li><strong>North-facing windows:</strong> Most consistent light throughout the day (no harsh moving sunbeams).</li>
+            <li><strong>Diffusion:</strong> Use a white sheet, shower curtain, or translucent white plastic to soften harsh sunlight.</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">💡 Budget Artificial Lighting</h3>
+          <ul class="list-disc pl-5 mb-4 text-[var(--muted)] space-y-1">
+            <li><strong>Ring light:</strong> $20-50. Perfect for even facial lighting. Get one with adjustable brightness and color temperature.</li>
+            <li><strong>LED panel lights:</strong> $30-60 each. Get bi-color (adjustable warm/cool). Position at 45 degrees to you.</li>
+            <li><strong>Desk lamp hack:</strong> Use a warm LED bulb (2700K) with a white diffuser. Clip-on lamps work great.</li>
+            <li><strong>Three-point setup:</strong> Key light (main), fill light (softening shadows), back light (separation from background). Even one key light helps immensely.</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">🚫 Lighting Mistakes to Avoid</h3>
+          <ul class="list-disc pl-5 mb-4 text-[var(--muted)] space-y-1">
+            <li>Backlighting without fill (you become a silhouette)</li>
+            <li>Mixed color temperatures (warmer yellow + cooler blue = weird skin tones)</li>
+            <li>Harsh direct light creating deep shadows</li>
+            <li>Low CRI bulbs (makes skin look sickly - aim for 90+ CRI)</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">📋 Today's Challenge</h3>
+          <p class="text-[var(--muted)] mb-4">Set up your primary light source. If using window light, position yourself facing it. If using artificial light, get your key light at a 45-degree angle. Record a test clip and check: are there harsh shadows? Is your skin tone natural? Fix any issues.</p>
+          <button class="btn-primary mt-4 w-full" onclick="alert('Challenge: Optimize your lighting setup today. Test it, fix it, and record a sample clip with the improved light.');">Fix My Lighting</button>
+        `
+      },
+
+      4: {
+        title: "Day 4: Audio Quality That Keeps Viewers Watching",
+        icon: '<svg class="w-5 h-5 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2m-4 4v8h4"/></svg>',
+        color: 'from-[var(--accent)] to-[var(--accent-secondary)]',
+        content: `
+          <h2 class="text-2xl font-bold text-[var(--accent)] mb-4">Day 4: Audio Quality That Keeps Viewers Watching</h2>
+          <p class="text-[var(--muted)] mb-6">Bad audio = viewers leave immediately. Good audio = they'll watch even with so-so video. This is non-negotiable.</p>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">🎙️ Microphone Positioning</h3>
+          <ul class="list-disc pl-5 mb-4 text-[var(--muted)] space-y-1">
+            <li><strong>Distance:</strong> 6-12 inches from mouth. Closer for softer voices, slightly further for louder speakers.</li>
+            <li><strong>Angle:</strong> Position mic slightly below or to the side of mouth to reduce plosives (P and B sounds).</li>
+            <li><strong>Height:</strong> Mic at chest level or slightly above. Not below (looks like you're spitting).</li>
+            <li><strong>Pop filter:</strong> Even built-in foam helps. A thin sock over the mic works in a pinch.</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">🏠 Room Acoustics</h3>
+          <ul class="list-disc pl-5 mb-4 text-[var(--muted)] space-y-1">
+            <li><strong>Bookcases:</strong> Full bookshelves break up sound reflections nicely.</li>
+            <li><strong>Blankets:</strong> Hanging a thick blanket on the wall behind you reduces echo dramatically.</li>
+            <li><strong>Corner traps:</strong> Sound accumulates in corners. Moving your setup away from corners helps.</li>
+            <li><strong>Carpet vs. hard floor:</strong> Carpet absorbs sound. Bare floors create more reverb. Add a rug if needed.</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">💰 Budget Audio Solutions</h3>
+          <ol class="list-decimal pl-5 mb-4 text-[var(--muted)] space-y-2">
+            <li><strong>$0-10:</strong> Record in a closet full of clothes (best natural sound dampener). Use phone's built-in mic close to mouth.</li>
+            <li><strong>$15-30:</strong> Lapel/lavalier mic (Amazon, phone-compatible). Clip it to your shirt 6 inches from mouth.</li>
+            <li><strong>$30-50:</strong> USB lapel mic or budget condenser (Audio-Technica AT2020 USB+, Fifine). Great starting point.</li>
+            <li><strong>$50-100:</strong> Audio-Technica ATR2100x, Samson Q2U. XLR or USB. Industry standard for starters.</li>
+          </ol>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">📋 Today's Challenge</h3>
+          <p class="text-[var(--muted)] mb-4">Test your audio setup. Record the same sentence at three distances (6", 12", 18") and listen back. Note which sounds clearest with least echo. Invest in a lapel mic if audio sounds roomy or distant.</p>
+          <button class="btn-primary mt-4 w-full" onclick="alert('Challenge: Record a test sentence at different mic distances. Listen back and note the clearest distance. Get a lapel mic if needed.');">Test Your Audio</button>
+        `
+      },
+
+      5: {
+        title: "Day 5: Backgrounds & Set Design for Crypto",
+        icon: '<svg class="w-5 h-5 text-[var(--warning)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2-4h10a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v4m2-4h10a2 2 0 002-2V11a2 2 0 00-2-2H5a2 2 0 00-2 2v2m0 8l-5-5m5 5H3"/></svg>',
+        color: 'from-[var(--warning)] to-amber-500',
+        content: `
+          <h2 class="text-2xl font-bold text-[var(--warning)] mb-4">Day 5: Backgrounds & Set Design for Crypto</h2>
+          <p class="text-[var(--muted)] mb-6">Your background tells viewers who you are before you even speak. In crypto, trust is everything - your set design signals credibility.</p>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">🏛️ Professional Crypto Setups</h3>
+          <ul class="list-disc pl-5 mb-4 text-[var(--muted)] space-y-1">
+            <li><strong>Bookshelves:</strong> Fill with crypto books, technical texts, or neatly arranged reference materials. Shows you're serious.</li>
+            <li><strong>Hardware wallets:</strong> Visible Ledger, Trezor, or other hardware wallets signal security-consciousness. But don't show seed phrases!</li>
+            <li><strong>Whiteboard:</strong> Great for explaining concepts live. Draw diagrams, tokenomics, price charts in real-time.</li>
+            <li><sub>Green screen:</sub> Versatile but requires good lighting. Use for memes, different themes, or keeping it clean.</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">🎨 DIY Background Hacks</h3>
+          <div class="grid grid-cols-mobile gap-4 mb-6">
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Bookshelf Styling</p><p class="text-[var(--fg)]">Mix thick/thin books, add a small trophy or award, incorporate a plant for life</p></div>
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Wall Art</p><p class="text-[var(--fg)]">Posters of whitepaper covers, blockchain infographics, elegant abstract art</p></div>
+          </div>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">⚠️ What NOT to Show</h3>
+          <ul class="list-disc pl-5 mb-4 text-[var(--muted)] space-y-1">
+            <li><strong>Messy spaces:</strong> Unmade beds, cluttered desks, personal items you'd rather keep private.</li>
+            <li><strong>Reflective surfaces:</strong> Mirrors, glass, polished metal create unwanted glare on camera.</li>
+            <li><strong>Busy patterns:</strong> Fine stripes, complex wallpapers cause moiré on camera.</li>
+            <li><strong>Bedrooms:</strong> Even made beds can feel too casual for serious crypto content.</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">📋 Today's Challenge</h3>
+          <p class="text-[var(--muted)] mb-4">Tidy your filming space. Remove 3 things that don't belong. Add 1 credibility element (a book, a plant, a hardware wallet visibly but securely placed). Test the frame - does it look professional and intentional?</p>
+          <button class="btn-primary mt-4 w-full" onclick="alert('Challenge: Tidy your filming space, remove clutter, add one credibility element. Test the frame on camera.');">Refresh Your Background</button>
+        `
+      },
+
+      6: {
+        title: "Day 6: Crypto Projects & Wallet Campaigns Explained",
+        icon: '<svg class="w-5 h-5 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16l-5-5L2 12l5 5m7.586-9.414a2.25 2.25 0 113.182 3.182L19.88 8.587a2.25 2.25 0 010 3.182z"/></svg>',
+        color: 'from-[var(--accent)] to-[var(--accent-secondary)]',
+        content: `
+          <h2 class="text-2xl font-bold text-[var(--accent)] mb-4">Day 6: Crypto Projects & Wallet Campaigns Explained</h2>
+          <p class="text-[var(--muted)] mb-6">Before you can explain projects, you need to understand how to break down complex crypto concepts into digestible, engaging content.</p>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">📚 The Crypto Explain Framework</h3>
+          <ol class="list-decimal pl-5 mb-6 text-[var(--muted)] space-y-3 max-w-2xl">
+            <li><strong>What is it?</strong> Simple definition in 1 sentence. "XYZ is a blockchain that enables fast, cheap transactions."</li>
+            <li><strong>Why does it matter?</strong> The problem it solves. Who cares? What's the pain point?</li>
+            <li><strong>How does it work?</strong> The tech in plain English. No jargon unless you explain it.</li>
+            <li><strong>Use cases:</strong> Real-world examples. Who's using it? For what?</li>
+            <li><strong>Tokenomics:</strong> Supply, distribution, incentives. Keep it high-level unless specifically asked.</li>
+            <li><strong>Risk factors:</strong> Be honest. What could go wrong? Volatility, regulation, competition.</li>
+          </ol>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">💼 Wallet Campaigns: How to Explain Them</h3>
+          <ul class="list-disc pl-5 mb-4 text-[var(--muted)] space-y-1">
+            <li><strong>Purpose:</strong> What's the campaign giving away? Airdrop, testnet points, community building?</li>
+            <li><strong>Requirements:</strong> What do users need to do? Bridge, swap, provide liquidity, complete tasks?</li>
+            <li><strong>Risks:</strong> Scams, fake campaigns, phishing. Always warn viewers to verify official channels.</li>
+            <li><strong>Rewards:</strong> What's in it? Token amount, points, early access? Be specific.</li>
+            <li><strong>Timing:</strong> When does it start/end? How long do they have?</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">🛡️ Safety First</h3>
+          <p class="text-[var(--muted)] mb-4"><strong>Never:</strong> Ask for private keys, seed phrases, or send money to "verify."</p>
+          <p class="text-[var(--muted)]"><strong>Always:</strong> Direct viewers to official links only. Verify smart contracts. Remind them "if it sounds too good to be true, it probably is."</p>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">📋 Today's Challenge</h3>
+          <p class="text-[var(--muted)] mb-4">Choose a simple crypto project (or wallet campaign you're familiar with). Use the framework above to write a 2-minute explanation script. Practice delivering it in under 3 minutes. Record it and review: is it clear? Too much jargon?</p>
+          <button class="btn-primary mt-4 w-full" onclick="alert('Challenge: Write & practice a 2-minute crypto project explanation using the framework. Record it and check clarity.');">Create Your Explanation</button>
+        `
+      },
+
+      7: {
+        title: "Day 7: Screen Recording & On-Slide Graphics",
+        icon: '<svg class="w-5 h-5 text-[var(--success)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2m-4 4v8h4"/></svg>',
+        color: 'from-[var(--success)] to-lime-500',
+        content: `
+          <h2 class="text-2xl font-bold text-[var(--success)] mb-4">Day 7: Screen Recording & On-Slide Graphics</h2>
+          <p class="text-[var(--muted)] mb-6">Mixing screen recordings with your talking-head footage keeps viewers engaged and explains complex topics visually.</p>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">📺 Screen Recording Tools</h3>
+          <div class="grid grid-cols-mobile gap-3 mb-6">
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Built-in Options</p><p class="text-[var(--fg)] font-medium">Mac: QuickTime Player • Windows: Game Bar (Win+G) • Mobile: Built-in screen record</p></div>
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Free Software</p><p class="text-[var(--fg)] font-medium">OBS Studio (free, powerful) • ShareX (free, annotation tools)</p></div>
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Paid Options</p><p class="text-[var(--fg)] font-medium">Camtasia ($60 one-time) • ScreenFlow (Mac, $150)</p></div>
+          </div>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">🎨 On-Slide Graphics That Work</h3>
+          <ul class="list-disc pl-5 mb-4 text-[var(--muted)] space-y-1">
+            <li><strong>Keep it minimal:</strong> One idea per slide. Don't cram information.</li>
+            <li><strong>Use consistent colors:</strong> Your brand palette (accent + background). Avoid neon-on-neon.</li>
+            <li><strong>Large text:</strong> Minimum 24pt. Remember: viewers watch on small phones.</li>
+            <li><strong>High contrast:</strong> White or light text on dark background, or vice versa.</li>
+            <li><strong>Animate gradually:</strong> Fade in, simple slide, don't over-transition.</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">📋 Today's Challenge</h3>
+          <p class="text-[var(--muted)] mb-4">Record your screen while explaining one crypto concept (e.g., "what is a blockchain?"). Add a simple lower-third text overlay with the topic name. Keep slides minimal - just key points, not paragraphs.</p>
+          <button class="btn-primary mt-4 w-full" onclick="alert('Challenge: Record a 1-minute screen recording with simple on-slide graphics. Keep text large and minimal.');">Record Your First Screen Capture</button>
+        `
+      },
+
+      8: {
+        title: "Day 8: Text Overlays & Captions That Convert",
+        icon: '<svg class="w-5 h-5 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2m-4 4v8h4"/></svg>',
+        color: 'from-[var(--accent)] to-[var(--accent-secondary)]',
+        content: `
+          <h2 class="text-2xl font-bold text-[var(--accent)] mb-4">Day 8: Text Overlays & Captions That Convert</h2>
+          <p class="text-[var(--muted)] mb-6">80% of social media videos play without sound. Text overlays aren't optional - they're essential for reach and engagement.</p>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">📝 Overlay Placement Zones</h3>
+          <div class="grid grid-cols-mobile gap-3 mb-6">
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)] border-t-4 border-[var(--accent)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Safe Zone (Always Visible)</p><p class="text-[var(--fg)] font-medium">Bottom 20% of screen. Logos, CTAs, key info that must always be visible.</p></div>
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)] border-t-4 border-[var(--accent-secondary)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Primary Overlay</p><p class="text-[var(--fg)] font-medium">Center-bottom or top-third. Main talking points, highlights, stats.</p></div>
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)] border-t-4 border-[var(--muted)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Lower Third</p><p class="text-[var(--fg)] font-medium">Small persistent tag. Channel name, topic, "Watch full video."</p></div>
+          </div>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">✍️ Caption Best Practices</h3>
+          <ol class="list-decimal pl-5 mb-6 text-[var(--muted)] space-y-3 max-w-2xl">
+            <li><strong>Hook first:</strong> First 3 words must grab attention. "STOP doing this..." "You're losing money..." "The hidden truth about..."</li>
+            <li><strong>Keep sentences short:</strong> 1-3 words per line. 1-2 lines max per thought.</li>
+            <li><strong>Add emojis:</strong> 🚨 💡 💰 ✅ add visual interest and break up text.</li>
+            <li><strong>Include keywords:</strong> "crypto," "Bitcoin," "wallet" help with search and context.</li>
+            <li><strong>Call to action:</strong> "Follow for more" "Comment your thoughts" "Save this."</li>
+          </ol>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">⚡ Pro Overlay Tips</h3>
+          <ul class="list-disc pl-5 mb-4 text-[var(--muted)] space-y-1">
+            <li>Semi-transparent background behind text improves readability on any video</li>
+            <li>Animate text in (typewriter effect) or out (fade)</li>
+            <li>Consistent positioning across all your videos builds brand recognition</li>
+            <li>Use your accent color for key words, not all text</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">📋 Today's Challenge</h3>
+          <p class="text-[var(--muted)] mb-4">Create 3 text overlay variations for a crypto topic: 1) urgent/alert style, 2) educational highlight, 3) CTA style. Test which gets more engagement when you post.</p>
+          <button class="btn-primary mt-4 w-full" onclick="alert('Challenge: Create 3 text overlay styles for a crypto topic. Test them and note which performs best.');">Design Your Overlays</button>
+        `
+      },
+
+      9: {
+        title: "Day 9: Video Editing Workflow for Short-Form",
+        icon: '<svg class="w-5 h-5 text-[var(--warning)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2m-4 4v8h4"/></svg>',
+        color: 'from-[var(--warning)] to-amber-500',
+        content: `
+          <h2 class="text-2xl font-bold text-[var(--warning)] mb-4">Day 9: Video Editing Workflow for Short-Form</h2>
+          <p class="text-[var(--muted)] mb-6">Efficient editing workflow means you can produce consistently without burning out. Quality over speed, but consistency wins.</p>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">🎬 Rough Cut Workflow</h3>
+          <ol class="list-decimal pl-5 mb-6 text-[var(--muted)] space-y-3 max-w-2xl">
+            <li><strong>Ingest:</strong> Transfer all footage. Label clips immediately (date + topic).</li>
+            <li><strong>Select:</strong> Watch everything. Mark good takes with a star or tag.</li>
+            <li><strong>Assembly:</strong> Rough timeline. No finesse yet. Just getting the story down.</li>
+            <li><strong>Refine:</strong> Trim clips, adjust pacing, add B-roll where needed.</li>
+            <li><strong>Polish:</strong> Color, audio, overlays, music, transitions.</li>
+          </ol>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">⏱️ Time-Saving Shortcuts</h3>
+          <div class="grid grid-cols-mobile gap-3 mb-6">
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Cutting</p><p class="text-[var(--fg)] font-medium">Cmd/Ctrl+K (split clip) is your most-used shortcut.</p></div>
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Speed</p><p class="text-[var(--fg)] font-medium">2x playback speed for reviewing. Slow down for fine cuts.</p></div>
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Templates</p><p class="text-[var(--fg)] font-medium">Save intro/outro templates. Reuse lower-thirds.</p></div>
+          </div>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">📱 Short-Form Specs</h3>
+          <ul class="list-disc pl-5 mb-4 text-[var(--muted)] space-y-1">
+            <li>TikTok/Reels/Shorts: 9:16 vertical, 1080x1920px, 9-60 seconds</li>
+            <li>X (Twitter): 16:9 horizontal OR 9:16 vertical, up to 2 minutes</li>
+            <li>Export: H.264, 30fps, 10-20Mbps bitrate</li>
+            <li>Keep export settings consistent across all platforms</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">📋 Today's Challenge</h3>
+          <p class="text-[var(--muted)] mb-4">Import 3 minutes of your recorded footage into your editor. Rough cut it down to 45 seconds. Add a simple intro (5s), one lower-third overlay, and export. Celebrate getting something finished!</p>
+          <button class="btn-primary mt-4 w-full" onclick="alert('Challenge: Rough cut 3min of footage to 45 seconds. Add intro + overlay. Export and celebrate finishing!');">Edit Your First Clip</button>
+        `
+      },
+
+      10: {
+        title: "Day 10: Filming Yourself: Performance & Delivery",
+        icon: '<svg class="w-5 h-5 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2m-4 4v8h4"/></svg>',
+        color: 'from-[var(--accent)] to-[var(--accent-secondary)]',
+        content: `
+          <h2 class="text-2xl font-bold text-[var(--accent)] mb-4">Day 10: Filming Yourself: Performance & Delivery</h2>
+          <p class="text-[var(--muted)] mb-6">Technical skills matter, but how you come across on camera determines whether viewers trust and follow you.</p>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">🎤 Speaking Techniques</h3>
+          <ul class="list-disc pl-5 mb-4 text-[var(--muted)] space-y-1">
+            <li><strong>Pace:</strong> Slower than conversation pace. 10-20% slower than you think. Time for viewers to digest.</li>
+            <li><strong>Pauses:</strong> Pause between ideas. Gives emphasis. Makes you look thoughtful, not rushed.</li>
+            <li><strong>Variety:</strong> Change tempo and volume. Monotone = viewers leave.</li>
+            <li><strong>Eye contact:</strong> Look at the camera lens, not the screen. This creates connection.</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">🧘 Mental Preparation</h3>
+          <ol class="list-decimal pl-5 mb-6 text-[var(--muted)] space-y-3 max-w-2xl">
+            <li><strong>Warm up:</strong> Read aloud for 5 minutes before filming. Get your voice and mouth moving.</li>
+            <li><strong>Bullet points:</strong> Not scripts. Key ideas only. Stay conversational.</li>
+            <li><strong>Embrace mistakes:</strong> If you mess up, keep going or restart that sentence. Perfectionism wastes time.</li>
+            <li><strong>Power pose:</strong> Stand in a power pose 2 minutes before filming. Increases confidence (and lowers stress).</li>
+          </ol>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">📋 Today's Challenge</h3>
+          <p class="text-[var(--muted)] mb-4">Film yourself talking about your crypto journey or a project you love for 2 minutes straight (no editing, just one take). Focus on pace and pauses. Watch it back: where did you rush? Where did you lose energy?</p>
+          <button class="btn-primary mt-4 w-full" onclick="alert('Challenge: Film one 2-minute take no edits. Focus on pace, pauses, and energy. Watch back and note 3 improvements.');">Film & Review</button>
+        `
+      },
+
+      11: {
+        title: "Day 11: B-Roll & Supplementary Footage",
+        icon: '<svg class="w-5 h-5 text-[var(--success)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2m-4 4v8h4"/></svg>',
+        color: 'from-[var(--success)] to-lime-500',
+        content: `
+          <h2 class="text-2xl font-bold text-[var(--success)] mb-4">Day 11: B-Roll & Supplementary Footage</h2>
+          <p class="text-[var(--muted)] mb-6">B-roll keeps viewers visually engaged and covers cuts, transitions, and concept reinforcement. It's the secret sauce of professional-looking videos.</p>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">📸 What Counts as B-Roll</h3>
+          <ul class="list-disc pl-5 mb-4 text-[var(--muted)] space-y-1">
+            <li>Screen recordings (charts, price action, wallet interfaces)</li>
+            <li>Stock footage (related visuals, not your main content)</li>
+            <li>Photos (project whitepapers, token charts, team photos)</li>
+            <li>Screen sharing (wallet setups, DEX interfaces, dashboards)</li>
+            <li>Charts graphs (made in Canva, PowerPoint, or coded)</li>
+            <li>Physical demonstrations (holding products, showing setups)</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">🆓 Where to Get Free B-Roll</h3>
+          <div class="grid grid-cols-mobile gap-3 mb-6">
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Free Stock Sites</p><p class="text-[var(--fg)] font-medium">Pexels, Pixabay, Mixkit, Coverr - all free commercial use</p></div>
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Crypto-Specific</p><p class="text-[var(--fg)] font-medium">CoinDesk images, CoinGecko graphics, blockchain illustrations (check licenses)</p></div>
+          </div>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">🎯 B-Roll Strategy</h3>
+          <ol class="list-decimal pl-5 mb-6 text-[var(--muted)] space-y-3 max-w-2xl">
+            <li><strong>Cover cuts:</strong> Any jump cut or transition needs B-roll to hide it.</li>
+            <li><strong>Reinforce concepts:</strong> Show what you're talking about (chart going up, wallet address being used).</li>
+            <li><strong>Maintain energy:</strong> Visual variety keeps attention spans engaged.</li>
+            <li><strong>Don't overdo it:</strong> B-roll should support, not distract from your message.</li>
+          </ol>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">📋 Today's Challenge</h3>
+          <p class="text-[var(--muted)] mb-4">Record 1 minute of B-roll: your workspace, a chart you're looking at, or your screen doing a simple task. Import it into your editor and use it to cover one cut in your next video.</p>
+          <button class="btn-primary mt-4 w-full" onclick="alert('Challenge: Record 1 minute of B-roll footage. Use it to cover a cut in your next video edit.');">Shoot Some B-Roll</button>
+        `
+      },
+
+      12: {
+        title: "Day 12: Creating Engaging Thumbnails & Covers",
+        icon: '<svg class="w-5 h-5 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2m-4 4v8h4"/></svg>',
+        color: 'from-[var(--accent)] to-[var(--accent-secondary)]',
+        content: `
+          <h2 class="text-2xl font-bold text-[var(--accent)] mb-4">Day 12: Creating Engaging Thumbnails & Covers</h2>
+          <p class="text-[var(--muted)] mb-6">Thumbnail is the #1 factor in whether someone clicks. In a feed of endless content, your thumbnail decides your fate.</p>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">🖼️ Thumbnails That Click</h3>
+          <ul class="list-disc pl-5 mb-4 text-[var(--muted)] space-y-1">
+            <li><strong>Facial expression:</strong> Extreme emotion (surprise, excitement, concern) performs best.</li>
+            <li><strong>Large, readable text:</strong> 5-7 words max. Bold font. Must readable at thumbnail size (small!).</li>
+            <li><strong>Contrast colors:</strong> Your accent color against complementary background.</li>
+            <li><strong>Brand consistency:</strong> Use same fonts, colors, layout across all your thumbnails.</li>
+            <li><strong>Include your face:</strong> Viewers connect with people, not logos (especially in crypto/education).</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">🛠️ Thumbnail Creation Tools</h3>
+          <div class="grid grid-cols-mobile gap-3 mb-6">
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Free</p><p class="text-[var(--fg)] font-medium">Canva (free tier), Photopea (free Photoshop alternative)</p></div>
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Semi-Pro</p><p class="text-[var(--fg)] font-medium">Figma, Affinity Photo (one-time purchase)</p></div>
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Pro</p><p class="text-[var(--fg)] font-medium">Photoshop, Premiere Pro's thumbnail editor</p></div>
+          </div>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">📏 Thumbnail Specs</h3>
+          <ul class="list-disc pl-5 mb-4 text-[var(--muted)] space-y-1">
+            <li>1280x720px (minimum 640x360)</li>
+            <li>Under 2MB</li>
+            <li>JPG or PNG format</li>
+            <li>Safe area: keep important stuff within the central 80% (else it gets cropped on some platforms)</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">📋 Today's Challenge</h3>
+          <p class="text-[var(--muted)] mb-4">Create 3 thumbnail variations for your next video. Test them with friends or on social media. Which gets the most clicks? What makes the difference?</p>
+          <button class="btn-primary mt-4 w-full" onclick="alert('Challenge: Create 3 thumbnail variations for a video. Get feedback on which is most compelling.');">Design 3 Thumbnails</button>
+        `
+      },
+
+      13: {
+        title: "Day 13: Growing Your Crypto Community",
+        icon: '<svg class="w-5 h-5 text-[var(--warning)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2-4h10a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v4m2-4h10a2 2 0 002-2V11a2 2 0 00-2-2H5a2 2 0 00-2 2v2m0 8l-5-5m5 5H3"/></svg>',
+        color: 'from-[var(--warning)] to-amber-500',
+        content: `
+          <h2 class="text-2xl font-bold text-[var(--warning)] mb-4">Day 13: Growing Your Crypto Community</h2>
+          <p class="text-[var(--muted)] mb-6">Content creation is half the battle. Building a community that engages, trusts, and grows with you is where the real value lies.</p>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">📡 Platform Strategies</h3>
+          <div class="grid grid-cols-mobile gap-3 mb-6">
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Twitter/X</p><p class="text-[var(--fg)] font-medium">Long-form thoughts, thread discussions, real-time crypto news, artist connections</p></div>
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">TikTok/Reels</p><p class="text-[var(--fg)] font-medium">Quick explainers, price updates, viral trends, behind-the-scenes</p></div>
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Discord</p><p class="text-[var(--fg)] font-medium">Community hub, AMA sessions, exclusive drops, direct fan interaction</p></div>
+          </div>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">🤝 Engagement Tactics</h3>
+          <ol class="list-decimal pl-5 mb-6 text-[var(--muted)] space-y-3 max-w-2xl">
+            <li><strong>Reply to every comment:</strong> First 24 hours. Even just emoji replies show you're listening.</li>
+            <li><strong>Ask questions:</strong> "What do you think?" "Have you tried this?" "Reply yes/no." Drives engagement.</li>
+            <li><strong>Cross-promote:</strong> "Same topic, different platform. TikTok -> Twitter thread -> Discord."</li>
+            <li><strong>Collab with creators:</strong> Guest appearances, shared lives, cross-posts. Expands your reach.</li>
+          </ol>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">📊 Community Metrics That Matter</h3>
+          <ul class="list-disc pl-5 mb-4 text-[var(--muted)] space-y-1">
+            <li>Engagement rate (comments + likes / views), not just follower count</li>
+            <li>Return viewers (who come back for more)</li>
+            <li>Save rate (people saving your educational content)</li>
+            <li>Share rate (people sharing your stuff)</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">📋 Today's Challenge</h3>
+          <p class="text-[var(--muted)] mb-4">Engage with 5 new crypto accounts today. Comment meaningfully (not "great post!"). Post a question on your latest video and pin it. Track which platform gives you the best engagement.</p>
+          <button class="btn-primary mt-4 w-full" onclick="alert('Challenge: Engage with 5 new accounts, ask a question on your video, track engagement by platform.');">Build Community Today</button>
+        `
+      },
+
+      14: {
+        title: "Day 14: Monetization & Wallet Campaign ROI",
+        icon: '<svg class="w-5 h-5 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2m0 0v6l-4 2m4 2V4l4-2m0 0v6l4-2m-4-2v6l4-2"/></svg>',
+        color: 'from-[var(--accent)] to-[var(--accent-secondary)]',
+        content: `
+          <h2 class="text-2xl font-bold text-[var(--accent)] mb-4">Day 14: Monetization & Wallet Campaign ROI</h2>
+          <p class="text-[var(--muted)] mb-6">Turning content into crypto rewards and understanding the economics of wallet campaigns.</p>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">💰 Wallet Campaign Types</h3>
+          <div class="grid grid-cols-mobile gap-3 mb-6">
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Airdrops</p><p class="text-[var(--fg)] font-medium">Free tokens distributed to wallet holders. Usually requires holding specific tokens or using a protocol.</p></div>
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Testnet Incentives</p><p class="text-[var(--fg)] font-medium">Reward points or tokens for testing new protocols. Often highest ROI early.</p></div>
+            <div class="glass-card p-4 rounded-lg bg-[var(--bg)]"><p class="text-[var(--muted)] text-sm uppercase tracking-wider mb-2">Liquidity Mining</p><p class="text-[var(--fg)] font-medium">Earn rewards for providing crypto pair liquidity. Long-term, sustainable.</p></div>
+          </div>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">⚖️ Tax & Compliance Basics</h3>
+          <ul class="list-disc pl-5 mb-4 text-[var(--muted)] space-y-1">
+            <li><strong>Keep records:</strong> Date, amount, value in USD, campaign name, purpose.</li>
+            <li><strong>Report income:</strong> Crypto rewards are taxable income in most jurisdictions.</li>
+            <li><strong>Verify legitimacy:</strong> Only participate in audited, well-known campaigns.</li>
+            <li><strong>Consult a pro:</strong> Crypto tax laws evolving. Don't rely solely on internet advice.</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">📈 Calculating Your ROI</h3>
+          <p class="text-[var(--muted)] mb-4">ROI = (Value of rewards earned - Time invested) / Time invested</p>
+          <p class="text-[var(--muted)]">Example: 2 hours to earn $50 worth of tokens = $25/hour. Is this your best use of time?</p>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mt-6 mb-3">📋 Today's Challenge</h3>
+          <p class="text-[var(--muted)] mb-4">Research one wallet campaign you're eligible for. Note: requirements, reward amount, timing, and any obligations. Calculate potential hourly rate. Decide if it's worth your time vs. creating original content.</p>
+          <button class="btn-primary mt-4 w-full" onclick="alert('Challenge: Research one wallet campaign. Note requirements, rewards, time investment. Calculate hourly rate.');">Campaign ROI Analysis</button>
+        `
+      },
+
+      15: {
+        title: "Day 15: Your 15-Day Review & Next Steps",
+        icon: '<svg class="w-5 h-5 text-[var(--success)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6m3-6H9a2 2 0 00-2 2v6a2 2 0 002 2h2m3-6v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6m3-6H9a2 2 0 00-2 2v6a2 2 0 002 2h2"/></svg>',
+        color: 'from-[var(--success)] to-emerald-500',
+        content: `
+          <h2 class="text-2xl font-bold text-[var(--success)] mb-4">Day 15: Your 15-Day Review & Next Steps</h2>
+          <p class="text-[var(--muted)] mb-6">Congratulations! You've completed the Crypto Creator Studio. Let's review your growth and set your path forward.</p>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">📊 Your Progress Retrospective</h3>
+          <div class="grid grid-cols-mobile gap-4 mb-6">
+            <div class="glass-card p-6 rounded-xl bg-[var(--bg)] text-center"><p class="text-4xl font-bold">15</p><p class="text-[var(--muted)] uppercase tracking-wider text-sm">Days Completed</p></div>
+            <div class="glass-card p-6 rounded-xl bg-[var(--bg)] text-center"><p class="text-4xl font-bold">15</p><p class="text-[var(--muted)] uppercase tracking-wider text-sm">Day Streak</p></div>
+          </div>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">📈 From Day 1 to Day 15</h3>
+          <ul class="list-disc pl-5 mb-6 text-[var(--muted)] space-y-2 max-w-2xl">
+            <li><strong>Technical:</strong> Camera setup, lighting, audio, editing - you mastered the fundamentals.</li>
+            <li><strong>Content:</strong> Crypto explanations, wallet campaigns, project breakdowns - you can simplify complex topics.</li>
+            <li><strong>Production:</strong> Text overlays, graphics, thumbnails - your videos look professional.</li>
+            <li><strong>Performance:</strong> On-camera delivery, pace, engagement - you connect with audiences.</li>
+            <li><strong>Community:</strong> Growth strategies, platform tactics - you're building a following.</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">🚀 Your Next 30 Days</h3>
+          <ol class="list-decimal pl-5 mb-6 text-[var(--muted)] space-y-3 max-w-2xl">
+            <li><strong>Pick a niche:</strong> DeFi education, NFT art, wallet security, crypto gaming, or another focus.</li>
+            <li><strong>Establish consistency:</strong> 2-3 videos per week minimum. Consistency beats perfection.</li>
+            <li><strong>Engage daily:</strong> Comment, reply, network. Community building is daily work.</li>
+            <li><strong>Analyze & iterate:</strong> Track what performs. Double down on what works.</li>
+            <li><strong>Refine your setup:</strong> Upgrade gear as you earn. Reinvest in your craft.</li>
+          </ol>
+
+          <h3 class="text-xl font-semibold text-[var(--fg)] mb-3">💡 Parting Wisdom</h3>
+          <ul class="list-disc pl-5 mb-4 text-[var(--muted)] space-y-1">
+            <li>"Done is better than perfect." Your Day 1 videos will embarrass you in 3 months - that's the goal.</li>
+            <li>Authenticity beats production value. People follow you, not your equipment.</li>
+            <li>The crypto space moves fast. Stay curious, keep learning, adapt quickly.</li>
+            <li>Your unique perspective matters. There's room for your voice in this space.</li>
+          </ul>
+
+          <div class="glass-card p-8 rounded-xl mt-8 text-center">
+            <p class="text-2xl font-bold text-[var(--accent)] mb-4">🎉 Congratulations! 🎉</p>
+            <p>You've completed the Crypto Creator Studio 15-day program. Now it's time to create, share, and grow. The crypto world needs your perspective!</p>
+            <button class="btn-primary mt-6 px-8 py-3" onclick="alert('🎉 Congratulations on completing the 15-day Crypto Creator Studio! You now have the skills to create compelling crypto/Web3 talking-head content. Keep creating, stay authentic, and the audience will follow.');">Start Your Next Chapter</button>
+          </div>
+        `
+      }
+    };
+
+    // ===== DOMContentLoaded =====
+    document.addEventListener('DOMContentLoaded', () => {
+      // Initialize app state
+      AppState.init();
+
+      // Update DOM
+      AppState.updateStats();
+      AppState.renderTimeline();
+      AppState.loadDayContent(AppState.getCurrentDay());
+
+      // Event listeners - use AppState methods
+      // Next day navigation (keyboard arrows or buttons in content)
+      document.querySelectorAll('.day-nav').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const day = parseInt(btn.dataset.day);
+          if (day >= 1 && day <= 15) {
+            AppState.currentDay = day;
+            AppState.save();
+            AppState.updateStats();
+            AppState.renderTimeline();
+            AppState.loadDayContent(AppState.currentDay);
+          }
+        });
+      });
+
+      // Complete day button (if present in content)
+      document.querySelectorAll('.complete-day-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          AppState.completeDay();
+        });
+      });
+
+      // Reset progress - GLOBAL FUNCTION
+      window.resetProgress = () => {
+        AppState.resetProgress();
+      };
+    });
+  </script>
+</body>
+</html>
